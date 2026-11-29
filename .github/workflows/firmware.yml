@@ -1,0 +1,23 @@
+name: firmware
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host test (RMS math)
+        run: cc -O2 -Wall -Wextra -o test_ct firmware/test_ct.c -lm && ./test_ct
+      - name: Toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake
+      - name: Pico SDK
+        run: |
+          git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git pico-sdk
+          git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
+      - name: Build
+        run: cmake -S firmware -B build && cmake --build build -j4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct_monitor-uf2
+          path: build/ct_monitor.uf2

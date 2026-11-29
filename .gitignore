@@ -1,0 +1,12 @@
+# KiCad per-user/session files
+*.kicad_prl
+*-backups/
+fp-info-cache
+\#auto_saved_files#
+*.lck
+# exported gerber folders (the zips hold the same files)
+hw/gerbers*/
+hw/*-drc.rpt
+# firmware build
+firmware/build/
+.DS_Store
