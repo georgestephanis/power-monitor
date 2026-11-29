@@ -8,7 +8,7 @@ Notes for coding agents working in this repo. Read [DESIGN.md](DESIGN.md) for th
   - It places the footprints and assigns the nets.
   - It routes with its own A* grid router (`route()`, 0.2 mm grid).
   - It pours GND on both layers and saves `power-monitor{suffix}.kicad_pcb`.
-  - Flags: `jst` (JST XH instead of 3.5 mm jacks, 100 × 100) and `tht` (through-hole passives).
+  - Flags: `jst` (JST XH instead of 3.5 mm jacks, 100 × 90) and `tht` (through-hole passives).
     They combine.
 - `hw/schematic.py`: writes `power-monitor{suffix}.kicad_sch` from the built board. The schematic is
   an output: it reads the nets off the pads and asserts KiCad's netlist of it matches the board.

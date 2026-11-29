@@ -107,10 +107,11 @@ CD74HC4067 at 3.3 V: analog range 0–VCC, Ron ≈ 100–200 Ω — fine into th
 - Top row: J1–J16 (CH1–16 → U1 Y0–Y15, left to right). Bottom row is the top row rotated 180°:
   J17–J32 (CH17–32 → U2 Y0–Y15), **CH17 at bottom right, CH32 at bottom left**.
 - Jacks: PJ320E-style 3.5 mm TRS, plug entry at the board edge (their silk overhangs the edge on purpose).
-- Rb + Rs (0603) right behind each jack; channel number silk next to each Rs.
+- Rb + Rs (0603) right behind each jack; channel number silk next to each Rs. Channel parts carry no
+  refdes on the silk (no room); a legend line on the board says Jn / RBn (nearer the jack) / RSn.
 - Pico at the right edge, USB facing out, either soldered flat by its castellations or on pin headers / a socket — same footprint, your choice. Bias divider (R1/R2/C3/C4) between the muxes and the Pico.
 - Routing is generated, not hand-drawn — see Files below. DRC: 0 errors, 0 unconnected
-  (72 silkscreen warnings: jack outlines past the edge, a few overlapping refdes).
+  (64 silkscreen warnings: jack outlines past the edge, on purpose).
 
 ## Files
 
@@ -124,8 +125,8 @@ CD74HC4067 at 3.3 V: analog range 0–VCC, Ron ≈ 100–200 Ω — fine into th
 | `hw/power-monitor-pos.csv` | Pick-and-place positions (if you want SMT assembly) |
 | `hw/render-top.png` | 3D render |
 | `hw/power-monitor-tht.kicad_pcb`, `-tht-gerbers.zip`, `-tht-pos.csv`, `render-top-tht.png` | Through-hole variant (below) |
-| `hw/power-monitor-jst.kicad_pcb`, `-jst-gerbers.zip`, `-jst-pos.csv`, `render-top-jst.png` | JST XH variant, 100 × 100 (below) |
-| `hw/power-monitor-jst-tht.kicad_pcb`, `-jst-tht-gerbers.zip`, … | JST XH + through-hole passives, 100 × 100 (below) |
+| `hw/power-monitor-jst.kicad_pcb`, `-jst-gerbers.zip`, `-jst-pos.csv`, `render-top-jst.png` | JST XH variant, 100 × 90 (below) |
+| `hw/power-monitor-jst-tht.kicad_pcb`, `-jst-tht-gerbers.zip`, … | JST XH + through-hole passives, 100 × 90 (below) |
 | `hw/*-bom.csv` | BOM per variant, grouped by value + footprint |
 | `hw/export.sh` | Rebuild, DRC and export every variant |
 | `firmware/` | RP2040 firmware (Pico SDK), see Firmware below |
@@ -171,7 +172,8 @@ Same circuit, nets and routing approach. Only the parts and the outline change:
 ## JST XH variant (`build.py jst`)
 
 Same circuit, SMD passives. The 3.5 mm jacks become 2-pin JST XH headers, so the board shrinks to
-**100 × 100 mm**, which is the fab's cheapest tier: 5 bare boards for about $5 instead of $43.62 at 155 × 100.
+**100 × 90 mm**, inside the fab's cheapest (≤ 100 × 100) tier: 5 bare boards for about $5 instead of $43.62 at 155 × 100.
+The ESP32 header J33 and its Schottky D1 sit in the open area left of the Pico.
 DRC: 0 errors, 0 unconnected.
 
 - J1–J32: B2B-XH-A, vertical, **2.50 mm pitch**. XH is not 2.54 mm, so Dupont housings won't fit.
@@ -193,7 +195,7 @@ DRC: 0 errors, 0 unconnected.
 
 ### JST + through-hole (`build.py jst tht`)
 
-The easiest one to solder by hand and still 100 × 100. Same layout as the SMD JST board; RB/RS/R1/R2
+The easiest one to solder by hand and still 100 × 90. Same layout as the SMD JST board; RB/RS/R1/R2
 are standing ¼ W axials (2.54 mm), with each channel's Rb then Rs straight below its XH header.
 Caps and D1 as in the through-hole jack variant. The two SOIC-24 muxes are the only SMD parts.
 DRC: 0 errors, 0 unconnected.

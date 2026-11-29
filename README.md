@@ -18,13 +18,13 @@ All four come from the same generator and pass KiCad DRC with 0 errors and 0 unc
 
 | Variant | CT connector | Passives | Size | Files (`hw/`) |
 |---|---|---|---|---|
-| JST, through-hole | JST XH 2-pin | ¼ W axial | 100 × 100 | `power-monitor-jst-tht.*` |
-| JST, SMD | JST XH 2-pin | 0603 | 100 × 100 | `power-monitor-jst.*` |
+| JST, through-hole | JST XH 2-pin | ¼ W axial | 100 × 90 | `power-monitor-jst-tht.*` |
+| JST, SMD | JST XH 2-pin | 0603 | 100 × 90 | `power-monitor-jst.*` |
 | Jack, SMD | 3.5 mm jack | 0603 | 155 × 100 | `power-monitor.*` |
 | Jack, through-hole | 3.5 mm jack | ¼ W axial | 155 × 106 | `power-monitor-tht.*` |
 
 - **JST variants:** cut the plug off each CT and crimp on an XHP-2 housing with SXH-001T-P0.6
-  contacts. XH is 2.50 mm pitch, not 2.54 mm. At 100 × 100 the bare boards fall into most fabs'
+  contacts. XH is 2.50 mm pitch, not 2.54 mm. At 100 × 90 the bare boards fall into most fabs'
   cheapest tier.
 - **Jack variants:** the CTs plug straight in.
 - **Through-hole variants:** the only SMD parts are the two SOIC-24 muxes.

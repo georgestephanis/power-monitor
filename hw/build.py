@@ -1,8 +1,8 @@
 """Generate the 32-channel CT monitor PCB. Run with KiCad's bundled python:
   /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 hw/build.py [jst] [tht]
-ponytail: the PCB is the source of truth (nets assigned here); no schematic file. See DESIGN.md.
+ponytail: the PCB is the source of truth (nets assigned here); schematic.py derives the schematic from it. See DESIGN.md.
 """
-import heapq, math, os, sys
+import heapq, math, os, re, sys
 import numpy as np
 import pcbnew as K
 
@@ -12,10 +12,10 @@ mm = K.FromMM
 def V(x, y): return K.VECTOR2I(mm(x), mm(y))
 def xy(p): return (K.ToMM(p.x), K.ToMM(p.y))
 
-JST = "jst" in sys.argv[1:]   # `build.py jst` = 2-pin JST XH instead of 3.5mm jacks, 100x100 (cheap fab tier), SMD passives
+JST = "jst" in sys.argv[1:]   # `build.py jst` = 2-pin JST XH instead of 3.5mm jacks, 100x90 (cheap fab tier), SMD passives
 THT = "tht" in sys.argv[1:]   # `build.py tht` = through-hole passives; muxes stay SOIC (better stocked). Combines with jst.
 SUFFIX = ("-jst" if JST else "") + ("-tht" if THT else "")
-W, H = (100.0, 100.0) if JST else (155.0, (106.0 if THT else 100.0))
+W, H = (100.0, 90.0) if JST else (155.0, (106.0 if THT else 100.0))
 JACK_Y = 12.0            # T pad y of top-row jacks (mouth faces the top edge)
 MUX_X, MUX_Y = (50.0, 15.0) if JST else (W / 2 - 2.5, JACK_Y + (18.0 if THT else 15.5))
 PITCH, GAP = 9.0, 8.0   # jack pitch; half-gap either side of the mux
@@ -123,8 +123,8 @@ def build_row(flip, mux_ref, ch_base, sig_prefix, refbase):
         mpx = MUX_X - MXO if i < 8 else MUX_X + MXO
         track([rs_s, P(x0, ty, flip), P(mpx, ty, flip)], sig)
         bias_pts.append(P(sx, sy, flip))
-        lx, ly = P(x0 + 3.4, JACK_Y + 7.2, flip)
-        silk(f"{ch}", lx, ly, 0.9)
+        lx, ly = P(x0 + 3.4, JACK_Y + (6.1 if i == 7 and not THT else 6.8), flip)   # SMD: CH8/24 sits by the mux pin-1 mark
+        silk(f"{ch}", lx, ly, 1.2)
     track(bias_pts, "VBIAS", K.B_Cu, BIAS_W)  # bias bus through every sleeve, bottom layer
     return mux
 
@@ -170,7 +170,7 @@ def build_half_jst(flip, mux_ref, ch_base, sig_prefix, refbase):
             track([P(x0 + 2.5, y0, flip), P(x0 + 2.5, y0 + 4.3, flip), xy(rb_p[1].GetPosition())], "VBIAS")
         track([P(x0 + 2.5, y0, flip), P(x0 + 2.5, y0 + 2.2, flip)], "VBIAS", K.B_Cu, BIAS_W)   # drop to the row's bias bus
         SIG_ROUTES.append((sig, rs_p[1], pad(mux, mux_pin_for(i))))
-        silk(f"{ch}", *P(x0 - (2.6 if THT else 1.9), y0 + 6.5, flip), 0.9)
+        silk(f"{ch}", *P(x0 - (2.6 if THT else 1.9), y0 + 6.5, flip), 1.2)
         if x0 in (JST_COLS_L[-1], JST_COLS_R[0]): taps[(x0, y0)] = j
     for y0 in JST_ROWS:   # bottom-layer bias bus per row and side, through every sleeve (kept out from under the mux)
         for cols in (JST_COLS_L, JST_COLS_R):
@@ -194,14 +194,19 @@ for n, nm in [("4", "S0"), ("5", "S1"), ("6", "S2"), ("7", "S3"), ("31", "ACOM")
     setnet(pico, n, nm)
 
 # ESP32 link: 1x4 2.54mm header (5V, GND, TX, RX) on UART1 (GP20/GP21); 5V feeds VSYS via a Schottky
-J_Y = PCY + 16.5
-jx = place("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical", "J33", "ESP32 link", W - 11.5, J_Y, -90)
-d1 = place("d", None, "D1", "SD103A" if THT else "1N5819HW", W - 10.0, PCY + 13.2, 180)
+if JST:   # left-side open area, so the board isn't taller than the CT rows need
+    J_Y = H / 2 - 6
+    jx = place("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical", "J33", "ESP32 link", 5.0, J_Y, 90)
+    d1 = place("d", None, "D1", "SD103A" if THT else "1N5819HW", 20.0 if THT else 17.5, J_Y, 180)
+else:
+    J_Y = PCY + 16.5
+    jx = place("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical", "J33", "ESP32 link", W - 11.5, J_Y, -90)
+    d1 = place("d", None, "D1", "SD103A" if THT else "1N5819HW", W - 10.0, PCY + 13.2, 180)
 for n, nm in [("1", "+5V"), ("2", "GND"), ("3", "UART_TX"), ("4", "UART_RX")]: setnet(jx, n, nm)
 setnet(d1, "1", "VSYS"); setnet(d1, "2", "+5V")
 for n, nm in [("26", "UART_TX"), ("27", "UART_RX"), ("39", "VSYS")]: setnet(pico, n, nm)
 for i, t in enumerate(("5V", "GND", "TX", "RX")):
-    silk(t, xy(pad(jx, str(i + 1)).GetPosition())[0], J_Y + 2.0, 0.7)
+    silk(t, xy(pad(jx, str(i + 1)).GetPosition())[0], J_Y + 2.0, 0.8)
 
 BX, BY = (30.0 if JST else MUX_X + 21), H / 2
 r1 = place("r", None, "R1", "10k", BX, BY - 3, 0)
@@ -217,12 +222,15 @@ for i, (x, y) in enumerate(HOLES):
     for p in h.Pads(): p.SetSize(K.F_Cu, V(4.4, 4.4))   # 0.6mm ring: keeps clear of the Pico's castellations (was 6.4)
     setnet(h, "1", "GND")
 
+LEGEND = f"Channel n: Jn, RBn {RB_VALUE} burden (nearer the connector), RSn 1k"
 if JST:
-    silk("32ch CT monitor v0.1 JST" + (" THT" if THT else ""), 22, H / 2 - 7, 1.5)
-    silk("Top CH1-16 = U1/ADC0  Bottom CH17-32 = U2/ADC1", 22, H / 2 + 7, 0.8)
+    silk("32ch CT monitor v0.1 JST" + (" THT" if THT else ""), 22, H / 2 - 12, 1.5)
+    silk("Top CH1-16 = U1/ADC0  Bottom CH17-32 = U2/ADC1", 22, H / 2 + 8, 0.8)
+    silk(LEGEND, 22, H / 2 + 10, 0.8)
 else:
     silk("32ch CT monitor v0.1" + (" THT" if THT else ""), 30, H / 2, 1.5)
     silk("Top row CH1-16 = U1 / ADC0   Bottom row CH17-32 = U2 / ADC1", 50, H / 2 + 4, 0.9)
+    silk(LEGEND, 50, H / 2 + 6, 0.9)
 
 # ---------------------------------------------------------------- maze router
 G = 0.2
@@ -401,6 +409,45 @@ for L in LAYERS:
     for x, y in [(0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)]: o.Append(mm(x), mm(y))
     b.Add(z)
 K.ZONE_FILLER(b).Fill(b.Zones())
+
+# ---------------------------------------------------------------- reference labels
+# Upright, one size, first free spot around each part (below, above, right, left, then sliding).
+# Channel cells (Jn/RBn/RSn) have no room for three refs: they show the channel number only, and the
+# LEGEND silk says which part is which. ponytail: greedy bbox test, not glyph shapes; any other ref
+# with no free spot is hidden and printed.
+REF_H, GAP_ = 0.8, 0.25
+def bbox(it):
+    r = it.GetBoundingBox(); return (K.ToMM(r.GetLeft()), K.ToMM(r.GetTop()), K.ToMM(r.GetRight()), K.ToMM(r.GetBottom()))
+def grow(a, c): return (min(a[0], c[0]), min(a[1], c[1]), max(a[2], c[2]), max(a[3], c[3]))
+def hit(a, c): return a[0] < c[2] + GAP_ and c[0] < a[2] + GAP_ and a[1] < c[3] + GAP_ and c[1] < a[3] + GAP_
+body, crt, obst = {}, {}, [bbox(t) for t in b.GetDrawings() if t.GetLayer() == K.F_SilkS and isinstance(t, K.PCB_TEXT)]
+for f in b.GetFootprints():   # a ref may sit over a neighbour's courtyard, never its own (it'd be under the part)
+    hard = [bbox(p) for p in f.Pads()] + [bbox(g) for g in f.GraphicalItems() if g.GetLayer() == K.F_SilkS]
+    crt[f.GetReference()] = [bbox(g) for g in f.GraphicalItems() if g.GetLayer() == K.F_CrtYd]
+    obst += hard
+    boxes = hard + crt[f.GetReference()]
+    body[f.GetReference()] = boxes[0]
+    for c in boxes[1:]: body[f.GetReference()] = grow(body[f.GetReference()], c)
+hidden = []
+for f in sorted(b.GetFootprints(), key=lambda f: (body[f.GetReference()][2] - body[f.GetReference()][0]) * (body[f.GetReference()][3] - body[f.GetReference()][1])):
+    t = f.Reference()
+    t.SetTextSize(V(REF_H, REF_H)); t.SetTextThickness(mm(0.15)); t.SetTextAngleDegrees(0)
+    t.SetHorizJustify(K.GR_TEXT_H_ALIGN_CENTER); t.SetVertJustify(K.GR_TEXT_V_ALIGN_CENTER)
+    if f.GetReference()[0] == "H" or re.fullmatch(r"(J|RB|RS)([1-9]|[12]\d|3[0-2])", f.GetReference()):
+        t.SetVisible(False); continue
+    t.SetPosition(V(0, 0)); tb = bbox(t); hw, hh = (tb[2] - tb[0]) / 2, (tb[3] - tb[1]) / 2
+    x1, y1, x2, y2 = body[f.GetReference()]; cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    d = GAP_ + 0.05
+    spots = [(cx, y2 + d + hh), (cx, y1 - d - hh), (x2 + d + hw, cy), (x1 - d - hw, cy)]
+    spots += [(x + s, y) for s in (0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2) for x, y in spots[:2]]
+    spots += [(x, y + s) for s in (0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2) for x, y in spots[2:4]]
+    for x, y in spots:
+        r = (x - hw, y - hh, x + hw, y + hh)
+        if r[0] > 0.5 and r[1] > 0.5 and r[2] < W - 0.5 and r[3] < H - 0.5 and not any(hit(r, o) for o in obst + crt[f.GetReference()]):
+            t.SetPosition(V(x, y)); obst.append(r); break
+    else:
+        t.SetVisible(False); hidden.append(f.GetReference())
+if hidden: print("  refs hidden (no room):", " ".join(hidden))
 
 out = os.path.join(HERE, f"power-monitor{SUFFIX}.kicad_pcb")
 b.Save(out)
