@@ -116,7 +116,9 @@ CD74HC4067 at 3.3 V: analog range 0–VCC, Ron ≈ 100–200 Ω — fine into th
 
 | Path | What |
 |---|---|
-| `hw/build.py` | Board generator — source of truth (placement + autorouter + pours). No schematic. |
+| `hw/build.py` | Board generator — source of truth (placement + autorouter + pours) |
+| `hw/schematic.py` | Writes a `.kicad_sch` from each built board and checks its netlist matches pad for pad |
+| `hw/*.kicad_sch`, `hw/*-schematic.pdf` | Generated schematic per variant (ERC clean) |
 | `hw/power-monitor.kicad_pcb` | Generated KiCad 10 board |
 | `hw/power-monitor-gerbers.zip` | Gerbers + Excellon drills, ready for JLCPCB/PCBWay |
 | `hw/power-monitor-pos.csv` | Pick-and-place positions (if you want SMT assembly) |
@@ -127,6 +129,7 @@ CD74HC4067 at 3.3 V: analog range 0–VCC, Ron ≈ 100–200 Ω — fine into th
 | `hw/*-bom.csv` | BOM per variant, grouped by value + footprint |
 | `hw/export.sh` | Rebuild, DRC and export every variant |
 | `firmware/` | RP2040 firmware (Pico SDK), see Firmware below |
+| `esphome/ct-monitor.yaml` | ESPHome config for the ESP32 on J33: 32 Home Assistant current sensors |
 
 Regenerate after edits (KiCad 10 installed; rebuilds, DRCs and exports all four variants, stops on any DRC error):
 

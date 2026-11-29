@@ -1,0 +1,112 @@
+# ESPHome config for the ESP32 that sits next to the CT board (see ../README.md).
+# The Pico prints "I,<ch1 A>,...,<ch32 A>" about twice a second on J33; this parses it into 32
+# Home Assistant current sensors. Rename circuits in Home Assistant, or edit the names below.
+#
+# Wiring (J33 -> ESP32 dev board):  1 +5V -> 5V/VIN   2 GND -> GND   3 TX -> GPIO16   4 RX -> GPIO17
+#
+#   cp secrets.example.yaml secrets.yaml   # then fill it in
+#   esphome run ct-monitor.yaml
+
+esphome:
+  name: ct-monitor
+  friendly_name: CT monitor
+
+esp32:
+  board: esp32dev
+
+logger:
+  baud_rate: 0          # keep UART0 free of log spam; logs still go over Wi-Fi
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap: {}               # fallback hotspot if Wi-Fi fails
+
+captive_portal:
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+uart:
+  id: pico
+  rx_pin: GPIO16
+  tx_pin: GPIO17
+  baud_rate: 115200
+  rx_buffer_size: 1024
+
+interval:
+  - interval: 50ms
+    then:
+      - lambda: |-
+          static std::string line;
+          static sensor::Sensor *const ct[32] = {id(ct1), id(ct2), id(ct3), id(ct4), id(ct5), id(ct6), id(ct7), id(ct8), id(ct9), id(ct10), id(ct11), id(ct12), id(ct13), id(ct14), id(ct15), id(ct16), id(ct17), id(ct18), id(ct19), id(ct20), id(ct21), id(ct22), id(ct23), id(ct24), id(ct25), id(ct26), id(ct27), id(ct28), id(ct29), id(ct30), id(ct31), id(ct32)};
+          uint8_t c;
+          while (id(pico).available() && id(pico).read_byte(&c)) {
+            if (c != '\n') {
+              if (c != '\r' && line.size() < 512) line += (char) c;
+              continue;
+            }
+            if (line.rfind("I,", 0) == 0) {        // I,<a1>,<a2>,...,<a32>
+              const char *p = line.c_str() + 1;
+              float v[32];
+              int n = 0;
+              while (n < 32 && *p == ',') {
+                char *end;
+                v[n] = strtof(p + 1, &end);
+                if (end == p + 1) break;
+                n++;
+                p = end;
+              }
+              if (n == 32 && *p == '\0')           // publish only complete lines
+                for (int i = 0; i < 32; i++) ct[i]->publish_state(v[i]);
+            }
+            line.clear();
+          }
+
+.ct: &ct                          # shared settings for the 32 sensors (ESPHome skips "." keys)
+  platform: template
+  unit_of_measurement: A
+  device_class: current
+  state_class: measurement
+  accuracy_decimals: 2
+  filters:
+    - throttle_average: 10s       # the Pico reports ~2x/s; send Home Assistant a 10 s average
+
+sensor:
+  - { <<: *ct, id: ct1, name: "Circuit 1" }
+  - { <<: *ct, id: ct2, name: "Circuit 2" }
+  - { <<: *ct, id: ct3, name: "Circuit 3" }
+  - { <<: *ct, id: ct4, name: "Circuit 4" }
+  - { <<: *ct, id: ct5, name: "Circuit 5" }
+  - { <<: *ct, id: ct6, name: "Circuit 6" }
+  - { <<: *ct, id: ct7, name: "Circuit 7" }
+  - { <<: *ct, id: ct8, name: "Circuit 8" }
+  - { <<: *ct, id: ct9, name: "Circuit 9" }
+  - { <<: *ct, id: ct10, name: "Circuit 10" }
+  - { <<: *ct, id: ct11, name: "Circuit 11" }
+  - { <<: *ct, id: ct12, name: "Circuit 12" }
+  - { <<: *ct, id: ct13, name: "Circuit 13" }
+  - { <<: *ct, id: ct14, name: "Circuit 14" }
+  - { <<: *ct, id: ct15, name: "Circuit 15" }
+  - { <<: *ct, id: ct16, name: "Circuit 16" }
+  - { <<: *ct, id: ct17, name: "Circuit 17" }
+  - { <<: *ct, id: ct18, name: "Circuit 18" }
+  - { <<: *ct, id: ct19, name: "Circuit 19" }
+  - { <<: *ct, id: ct20, name: "Circuit 20" }
+  - { <<: *ct, id: ct21, name: "Circuit 21" }
+  - { <<: *ct, id: ct22, name: "Circuit 22" }
+  - { <<: *ct, id: ct23, name: "Circuit 23" }
+  - { <<: *ct, id: ct24, name: "Circuit 24" }
+  - { <<: *ct, id: ct25, name: "Circuit 25" }
+  - { <<: *ct, id: ct26, name: "Circuit 26" }
+  - { <<: *ct, id: ct27, name: "Circuit 27" }
+  - { <<: *ct, id: ct28, name: "Circuit 28" }
+  - { <<: *ct, id: ct29, name: "Circuit 29" }
+  - { <<: *ct, id: ct30, name: "Circuit 30" }
+  - { <<: *ct, id: ct31, name: "Circuit 31" }
+  - { <<: *ct, id: ct32, name: "Circuit 32" }

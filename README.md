@@ -37,9 +37,11 @@ Every variant has:
 - `*-pos.csv`: pick-and-place file
 - `render-top*.png`: 3D render
 - `.kicad_pcb`: the board, which opens in KiCad 10
+- `.kicad_sch` and `*-schematic.pdf`: the schematic
 
-There is no schematic. [`hw/build.py`](hw/build.py) places the parts, assigns the nets and routes
-the board, and it is the source of truth. See [DESIGN.md](DESIGN.md) for the circuit, burden
+[`hw/build.py`](hw/build.py) places the parts, assigns the nets and routes the board, and it is
+the source of truth. The schematic is generated from the finished board by
+[`hw/schematic.py`](hw/schematic.py), which checks that the two agree pad for pad. See [DESIGN.md](DESIGN.md) for the circuit, burden
 sizing, the pinout and the BOM.
 
 ## Firmware
@@ -69,6 +71,28 @@ Before you install it, set these at the top of `firmware/main.c`:
 - `RB[]`, which must match the burden resistors fitted on your board
 - `NOISE_COUNTS`, optional
 
+## ESPHome (ESP32 side)
+
+[`esphome/ct-monitor.yaml`](esphome/ct-monitor.yaml) turns the Pico's output into 32 Home Assistant
+current sensors, each averaged over 10 s. Wire an ESP32 dev board to J33:
+
+| J33 | ESP32 |
+|---|---|
+| 1 +5V | 5V / VIN |
+| 2 GND | GND |
+| 3 TX | GPIO16 (RX) |
+| 4 RX | GPIO17 (TX) |
+
+The ESP32 powers the board from its USB supply. To flash it:
+
+```bash
+cd esphome
+cp secrets.example.yaml secrets.yaml   # fill in Wi-Fi, OTA password and an API key
+esphome run ct-monitor.yaml
+```
+
+Rename the circuits in Home Assistant, or edit the `name:` lines in the YAML.
+
 ## Regenerating the boards
 
 You need KiCad 10 installed. Edit `hw/build.py`, then run:
@@ -77,8 +101,8 @@ You need KiCad 10 installed. Edit `hw/build.py`, then run:
 hw/export.sh
 ```
 
-The script rebuilds, routes, runs DRC on and exports all four variants. It stops if any DRC check
-fails.
+The script rebuilds, routes, runs DRC on, regenerates the schematic for, runs ERC on and exports
+all four variants. It stops if any DRC or ERC check fails.
 
 ## Safety
 

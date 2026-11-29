@@ -11,6 +11,10 @@ for v in "${variants[@]}"; do
   "$PY" build.py $v 2>&1 | grep -v stdpbase
   kicad-cli pcb drc --severity-error --exit-code-violations -o "$n-drc.rpt" "$n.kicad_pcb" >/dev/null || { echo "DRC failed: $n-drc.rpt"; exit 1; }
   rm -f "$n-drc.rpt"
+  "$PY" schematic.py "$n.kicad_pcb" 2>&1 | grep -v -e stdpbase -e wxApp -e Debug:   # also checks nets match the board
+  kicad-cli sch erc --severity-error --exit-code-violations -o "$n-erc.rpt" "$n.kicad_sch" >/dev/null 2>&1 || { echo "ERC failed: $n-erc.rpt"; exit 1; }
+  rm -f "$n-erc.rpt"
+  kicad-cli sch export pdf -o "$n-schematic.pdf" "$n.kicad_sch" >/dev/null 2>&1
   mkdir -p "gerbers$s"
   kicad-cli pcb export gerbers -o "gerbers$s/" "$n.kicad_pcb" >/dev/null
   kicad-cli pcb export drill -o "gerbers$s/" "$n.kicad_pcb" >/dev/null

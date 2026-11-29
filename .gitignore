@@ -10,3 +10,6 @@ hw/*-drc.rpt
 # firmware build
 firmware/build/
 .DS_Store
+# ESPHome
+esphome/secrets.yaml
+esphome/.esphome/
