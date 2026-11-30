@@ -861,6 +861,244 @@
 		)
 		(embedded_fonts no)
 	)
+	(symbol "Connector:Barrel_Jack_Switch"
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "J"
+			(at 0 5.334 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Barrel_Jack_Switch"
+			(at 0 -5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 1.27 -1.016 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 1.27 -1.016 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "DC Barrel Jack with an internal switch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "DC power barrel jack connector"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "BarrelJack*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Barrel_Jack_Switch_0_1"
+			(rectangle
+				(start -5.08 3.81)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -2.54) (xy -2.54 -2.54) (xy -1.27 -1.27) (xy 0 -2.54) (xy 2.54 -2.54) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -3.302 1.905)
+				(mid -3.9343 2.54)
+				(end -3.302 3.175)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -3.302 1.905)
+				(mid -3.9343 2.54)
+				(end -3.302 3.175)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -2.286) (xy 1.905 -1.651)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 3.683 3.175)
+				(end -3.302 1.905)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 2.54) (xy 3.81 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 1.27 0) (xy 1.27 -2.286) (xy 0.635 -1.651)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Barrel_Jack_Switch_1_1"
+			(pin passive line
+				(at 7.62 2.54 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -2.54 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
 	(symbol "MCU_Module:RaspberryPi_Pico"
 		(pin_names
 			(offset 0.762)
@@ -3007,6 +3245,14 @@
   (pin "3" (uuid "be4d353e-f6fb-5b71-aad6-0dda2939f3d3"))
   (pin "4" (uuid "ce842c47-b57c-501f-b852-c064bd4c242b"))
   (instances (project "power-monitor" (path "/0af04959-84e3-531f-8147-e63a4b16b95f" (reference "J33") (unit 1)))))
+(symbol (lib_id "Connector:Barrel_Jack_Switch") (at 241.30 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "bf54acf8-a32e-51ec-90f4-20723e04818e")
+  (property "Reference" "J34" (at 243.84 186.69 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "9-12V AC" (at 243.84 189.23 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Connector_BarrelJack:BarrelJack_Horizontal" (at 241.30 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (pin "1" (uuid "3d32983e-eff3-5778-86cd-6b90d08feba9"))
+  (pin "2" (uuid "d2bc3e70-5122-58b3-86a5-15ca0bf3efd4"))
+  (pin "3" (uuid "93d29646-51a0-5841-981c-06009449b390"))
+  (instances (project "power-monitor" (path "/0af04959-84e3-531f-8147-e63a4b16b95f" (reference "J34") (unit 1)))))
 (symbol (lib_id "MCU_Module:RaspberryPi_Pico") (at 345.44 101.60 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4d49f9b7-3d61-5bff-a20b-8b460992d078")
   (property "Reference" "M1" (at 347.98 138.43 0) (effects (font (size 1.27 1.27)) (justify left)))
   (property "Value" "Raspberry Pi Pico" (at 347.98 140.97 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -3066,6 +3312,20 @@
   (pin "1" (uuid "2d3006d3-e51b-5adc-8592-429972a02115"))
   (pin "2" (uuid "7d89afca-9032-5489-bac0-a6cee434c287"))
   (instances (project "power-monitor" (path "/0af04959-84e3-531f-8147-e63a4b16b95f" (reference "R2") (unit 1)))))
+(symbol (lib_id "Device:R") (at 264.16 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4998f875-ae59-5c40-b145-4acbe61d4be0")
+  (property "Reference" "R3" (at 266.70 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "120k" (at 266.70 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 264.16 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (pin "1" (uuid "a611de3e-8921-5044-b3cb-d04b69e8d09c"))
+  (pin "2" (uuid "ea82709c-63be-57c6-a31a-34f4280ed8b0"))
+  (instances (project "power-monitor" (path "/0af04959-84e3-531f-8147-e63a4b16b95f" (reference "R3") (unit 1)))))
+(symbol (lib_id "Device:R") (at 279.40 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "cf0689bc-d9b9-5225-ac6d-7d7be8090a3a")
+  (property "Reference" "R4" (at 281.94 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "10k" (at 281.94 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 279.40 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+  (pin "1" (uuid "960df5fa-8b4a-5721-b014-2758b360e492"))
+  (pin "2" (uuid "003ff956-88c5-5c05-beb4-c3b1ac3a3077"))
+  (instances (project "power-monitor" (path "/0af04959-84e3-531f-8147-e63a4b16b95f" (reference "R4") (unit 1)))))
 (symbol (lib_id "Device:R") (at 43.18 30.48 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "b76c3e2e-d13d-5d21-bfc0-48c77bc823ca")
   (property "Reference" "RB1" (at 45.72 29.21 0) (effects (font (size 1.27 1.27)) (justify left)))
   (property "Value" "20R" (at 45.72 31.75 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -3696,6 +3956,9 @@
 (label "GND" (at 340.36 182.88 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "872255df-1319-50c9-8b3d-98ecedfb3286"))
 (label "UART_TX" (at 340.36 185.42 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "7e493a3c-e4cf-5919-8f17-33c7c6836417"))
 (label "UART_RX" (at 340.36 187.96 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "244c3a2c-6114-52aa-807d-f0c825baa0d2"))
+(label "VAC" (at 248.92 180.34 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "6597bc1e-d203-5919-8eae-1083417e0cab"))
+(label "GND" (at 248.92 185.42 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ecce918c-d490-57c4-b094-1b5e6f525501"))
+(no_connect (at 248.92 182.88) (uuid "482ab303-747e-5201-a627-212deb096600"))
 (no_connect (at 322.58 86.36) (uuid "566ca209-681b-547f-b7fc-a867db956bff"))
 (no_connect (at 322.58 88.90) (uuid "a6ba99e4-5f36-567b-868c-fbfe7b7a6ab8"))
 (label "GND" (at 345.44 137.16 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "39e0ab78-bffa-559d-931e-cf002134bc59"))
@@ -3729,7 +3992,7 @@
 (label "ACOM" (at 368.30 114.30 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "8898c626-2555-58d4-a118-6ab1c4d24697"))
 (label "BCOM" (at 368.30 116.84 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "9fb19742-628c-53b2-a0bd-4510da7aad6f"))
 (label "GND" (at 368.30 124.46 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "7647cfc7-0ddd-5f97-936a-e7b4cab3c1dc"))
-(no_connect (at 368.30 119.38) (uuid "78fd9498-e443-5bee-870c-9a51f90b0374"))
+(label "VSENSE" (at 368.30 119.38 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "70c37825-b922-5811-b002-92edc3431a57"))
 (no_connect (at 368.30 109.22) (uuid "a7dd5f62-3020-586e-bb65-51c7366ca26e"))
 (label "+3V3" (at 350.52 63.50 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "dde38dca-c145-53a4-a37c-cd099e61a85a"))
 (no_connect (at 322.58 81.28) (uuid "add8f9f8-b8c7-5006-a237-bda24093b790"))
@@ -3740,6 +4003,10 @@
 (label "VBIAS" (at 241.30 224.79 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "2dfe35d3-063f-5f2d-9c38-71f0884ebdae"))
 (label "VBIAS" (at 256.54 217.17 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "7069ca6b-9af6-53ee-b1dd-375e41e757c8"))
 (label "GND" (at 256.54 224.79 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "7635657d-ec4e-5a09-b504-93ef72cc15f9"))
+(label "VAC" (at 264.16 179.07 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "21aff8ff-ac6a-5c7b-b3f8-1f2837cd182c"))
+(label "VSENSE" (at 264.16 186.69 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "a08658ed-acbb-5ba9-ab8b-69020a65be1a"))
+(label "VSENSE" (at 279.40 179.07 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "9fe14421-36a8-5a2e-83c4-670397f3449f"))
+(label "VBIAS" (at 279.40 186.69 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "30b27e95-9950-574c-84be-181929649fec"))
 (label "CT1" (at 43.18 26.67 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "85ebf3de-6c29-5e59-8d77-b6037692adfe"))
 (label "VBIAS" (at 43.18 34.29 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "28ac5a2e-433d-5410-a3ef-bd67ea9ebd8a"))
 (label "CT2" (at 43.18 57.15 90) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "9b35e4f5-7c8e-5340-a2ec-3f85ef8c70cf"))

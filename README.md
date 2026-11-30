@@ -9,8 +9,8 @@ and Home Assistant.
 
 - 2× CD74HC4067 analog muxes into the RP2040's ADC0/ADC1, so 16 select steps cover all 32 channels.
 - One burden resistor and one 1 kΩ protection resistor per channel, plus a shared mid-rail bias.
-- Apparent current (A RMS) per channel. Real power needs a voltage reference, which isn't built yet
-  (see [DESIGN.md](DESIGN.md#not-included-add-when-needed)).
+- Current (A RMS) per channel. Plug a 9–12 V AC wall adapter into J34 and you also get mains voltage,
+  real power (W) and power factor per channel (see [DESIGN.md](DESIGN.md#voltage-reference-j34)).
 
 ## Board variants
 
@@ -51,6 +51,9 @@ UART1 (J33: GP20 TX, GP21 RX) and to USB serial:
 
 ```
 I,<ch1 A>,<ch2 A>,...,<ch32 A>
+V,<mains V>                      # these three only with an AC adapter in J34
+P,<ch1 W>,...,<ch32 W>
+F,<ch1 PF>,...,<ch32 PF>
 ```
 
 To build it:
@@ -70,11 +73,14 @@ Before you install it, set these at the top of `firmware/main.c`:
 - `MAINS_HZ`
 - `RB[]`, which must match the burden resistors fitted on your board
 - `NOISE_COUNTS`, optional
+- `VCAL` and `VMUL[]`, if you use J34: calibrate `VCAL` against a meter, and set `VMUL` to -1 for
+  circuits on the other leg (2 for 240 V double-pole circuits)
 
 ## ESPHome (ESP32 side)
 
-[`esphome/ct-monitor.yaml`](esphome/ct-monitor.yaml) turns the Pico's output into 32 Home Assistant
-current sensors, each averaged over 10 s. Wire an ESP32 dev board to J33:
+[`esphome/ct-monitor.yaml`](esphome/ct-monitor.yaml) turns the Pico's output into Home Assistant
+sensors, each averaged over 10 s: current per circuit, and with J34 also power, power factor and
+mains voltage. Wire an ESP32 dev board to J33:
 
 | J33 | ESP32 |
 |---|---|

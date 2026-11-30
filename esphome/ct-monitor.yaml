@@ -1,6 +1,8 @@
 # ESPHome config for the ESP32 that sits next to the CT board (see ../README.md).
-# The Pico prints "I,<ch1 A>,...,<ch32 A>" about twice a second on J33; this parses it into 32
-# Home Assistant current sensors. Rename circuits in Home Assistant, or edit the names below.
+# The Pico prints "I,<ch1 A>,...,<ch32 A>" about twice a second on J33, plus "V,<volts>",
+# "P,<ch1 W>,..." and "F,<ch1 PF>,..." when an AC adapter is plugged into J34. This parses them
+# into Home Assistant sensors: current, power and power factor per circuit, and mains voltage.
+# Rename circuits in Home Assistant, or edit the names below.
 #
 # Wiring (J33 -> ESP32 dev board):  1 +5V -> 5V/VIN   2 GND -> GND   3 TX -> GPIO16   4 RX -> GPIO17
 #
@@ -45,25 +47,37 @@ interval:
       - lambda: |-
           static std::string line;
           static sensor::Sensor *const ct[32] = {id(ct1), id(ct2), id(ct3), id(ct4), id(ct5), id(ct6), id(ct7), id(ct8), id(ct9), id(ct10), id(ct11), id(ct12), id(ct13), id(ct14), id(ct15), id(ct16), id(ct17), id(ct18), id(ct19), id(ct20), id(ct21), id(ct22), id(ct23), id(ct24), id(ct25), id(ct26), id(ct27), id(ct28), id(ct29), id(ct30), id(ct31), id(ct32)};
+          static sensor::Sensor *const pw[32] = {id(pw1), id(pw2), id(pw3), id(pw4), id(pw5), id(pw6), id(pw7), id(pw8), id(pw9), id(pw10), id(pw11), id(pw12), id(pw13), id(pw14), id(pw15), id(pw16), id(pw17), id(pw18), id(pw19), id(pw20), id(pw21), id(pw22), id(pw23), id(pw24), id(pw25), id(pw26), id(pw27), id(pw28), id(pw29), id(pw30), id(pw31), id(pw32)};
+          static sensor::Sensor *const pf[32] = {id(pf1), id(pf2), id(pf3), id(pf4), id(pf5), id(pf6), id(pf7), id(pf8), id(pf9), id(pf10), id(pf11), id(pf12), id(pf13), id(pf14), id(pf15), id(pf16), id(pf17), id(pf18), id(pf19), id(pf20), id(pf21), id(pf22), id(pf23), id(pf24), id(pf25), id(pf26), id(pf27), id(pf28), id(pf29), id(pf30), id(pf31), id(pf32)};
+          static sensor::Sensor *const vs[1] = {id(mains_v)};
           uint8_t c;
           while (id(pico).available() && id(pico).read_byte(&c)) {
             if (c != '\n') {
               if (c != '\r' && line.size() < 512) line += (char) c;
               continue;
             }
-            if (line.rfind("I,", 0) == 0) {        // I,<a1>,<a2>,...,<a32>
+            // <tag>,<v1>,...,<vN>: I = amps, P = watts, F = power factor (N = 32), V = volts (N = 1)
+            sensor::Sensor *const *dst = nullptr;
+            int want = 32;
+            switch (line.size() > 1 && line[1] == ',' ? line[0] : 0) {
+              case 'I': dst = ct; break;
+              case 'P': dst = pw; break;
+              case 'F': dst = pf; break;
+              case 'V': dst = vs; want = 1; break;
+            }
+            if (dst) {
               const char *p = line.c_str() + 1;
               float v[32];
               int n = 0;
-              while (n < 32 && *p == ',') {
+              while (n < want && *p == ',') {
                 char *end;
                 v[n] = strtof(p + 1, &end);
                 if (end == p + 1) break;
                 n++;
                 p = end;
               }
-              if (n == 32 && *p == '\0')           // publish only complete lines
-                for (int i = 0; i < 32; i++) ct[i]->publish_state(v[i]);
+              if (n == want && *p == '\0')         // publish only complete lines
+                for (int i = 0; i < want; i++) dst[i]->publish_state(v[i]);
             }
             line.clear();
           }
@@ -76,6 +90,23 @@ interval:
   accuracy_decimals: 2
   filters:
     - throttle_average: 10s       # the Pico reports ~2x/s; send Home Assistant a 10 s average
+
+.pw: &pw
+  platform: template
+  unit_of_measurement: W
+  device_class: power
+  state_class: measurement
+  accuracy_decimals: 0
+  filters:
+    - throttle_average: 10s
+
+.pf: &pf
+  platform: template
+  device_class: power_factor
+  state_class: measurement
+  accuracy_decimals: 2
+  filters:
+    - throttle_average: 10s
 
 sensor:
   - { <<: *ct, id: ct1, name: "Circuit 1" }
@@ -110,3 +141,76 @@ sensor:
   - { <<: *ct, id: ct30, name: "Circuit 30" }
   - { <<: *ct, id: ct31, name: "Circuit 31" }
   - { <<: *ct, id: ct32, name: "Circuit 32" }
+  - platform: template
+    id: mains_v
+    name: "Mains voltage"
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - throttle_average: 10s
+  - { <<: *pw, id: pw1, name: "Circuit 1 power" }
+  - { <<: *pw, id: pw2, name: "Circuit 2 power" }
+  - { <<: *pw, id: pw3, name: "Circuit 3 power" }
+  - { <<: *pw, id: pw4, name: "Circuit 4 power" }
+  - { <<: *pw, id: pw5, name: "Circuit 5 power" }
+  - { <<: *pw, id: pw6, name: "Circuit 6 power" }
+  - { <<: *pw, id: pw7, name: "Circuit 7 power" }
+  - { <<: *pw, id: pw8, name: "Circuit 8 power" }
+  - { <<: *pw, id: pw9, name: "Circuit 9 power" }
+  - { <<: *pw, id: pw10, name: "Circuit 10 power" }
+  - { <<: *pw, id: pw11, name: "Circuit 11 power" }
+  - { <<: *pw, id: pw12, name: "Circuit 12 power" }
+  - { <<: *pw, id: pw13, name: "Circuit 13 power" }
+  - { <<: *pw, id: pw14, name: "Circuit 14 power" }
+  - { <<: *pw, id: pw15, name: "Circuit 15 power" }
+  - { <<: *pw, id: pw16, name: "Circuit 16 power" }
+  - { <<: *pw, id: pw17, name: "Circuit 17 power" }
+  - { <<: *pw, id: pw18, name: "Circuit 18 power" }
+  - { <<: *pw, id: pw19, name: "Circuit 19 power" }
+  - { <<: *pw, id: pw20, name: "Circuit 20 power" }
+  - { <<: *pw, id: pw21, name: "Circuit 21 power" }
+  - { <<: *pw, id: pw22, name: "Circuit 22 power" }
+  - { <<: *pw, id: pw23, name: "Circuit 23 power" }
+  - { <<: *pw, id: pw24, name: "Circuit 24 power" }
+  - { <<: *pw, id: pw25, name: "Circuit 25 power" }
+  - { <<: *pw, id: pw26, name: "Circuit 26 power" }
+  - { <<: *pw, id: pw27, name: "Circuit 27 power" }
+  - { <<: *pw, id: pw28, name: "Circuit 28 power" }
+  - { <<: *pw, id: pw29, name: "Circuit 29 power" }
+  - { <<: *pw, id: pw30, name: "Circuit 30 power" }
+  - { <<: *pw, id: pw31, name: "Circuit 31 power" }
+  - { <<: *pw, id: pw32, name: "Circuit 32 power" }
+  - { <<: *pf, id: pf1, name: "Circuit 1 power factor" }
+  - { <<: *pf, id: pf2, name: "Circuit 2 power factor" }
+  - { <<: *pf, id: pf3, name: "Circuit 3 power factor" }
+  - { <<: *pf, id: pf4, name: "Circuit 4 power factor" }
+  - { <<: *pf, id: pf5, name: "Circuit 5 power factor" }
+  - { <<: *pf, id: pf6, name: "Circuit 6 power factor" }
+  - { <<: *pf, id: pf7, name: "Circuit 7 power factor" }
+  - { <<: *pf, id: pf8, name: "Circuit 8 power factor" }
+  - { <<: *pf, id: pf9, name: "Circuit 9 power factor" }
+  - { <<: *pf, id: pf10, name: "Circuit 10 power factor" }
+  - { <<: *pf, id: pf11, name: "Circuit 11 power factor" }
+  - { <<: *pf, id: pf12, name: "Circuit 12 power factor" }
+  - { <<: *pf, id: pf13, name: "Circuit 13 power factor" }
+  - { <<: *pf, id: pf14, name: "Circuit 14 power factor" }
+  - { <<: *pf, id: pf15, name: "Circuit 15 power factor" }
+  - { <<: *pf, id: pf16, name: "Circuit 16 power factor" }
+  - { <<: *pf, id: pf17, name: "Circuit 17 power factor" }
+  - { <<: *pf, id: pf18, name: "Circuit 18 power factor" }
+  - { <<: *pf, id: pf19, name: "Circuit 19 power factor" }
+  - { <<: *pf, id: pf20, name: "Circuit 20 power factor" }
+  - { <<: *pf, id: pf21, name: "Circuit 21 power factor" }
+  - { <<: *pf, id: pf22, name: "Circuit 22 power factor" }
+  - { <<: *pf, id: pf23, name: "Circuit 23 power factor" }
+  - { <<: *pf, id: pf24, name: "Circuit 24 power factor" }
+  - { <<: *pf, id: pf25, name: "Circuit 25 power factor" }
+  - { <<: *pf, id: pf26, name: "Circuit 26 power factor" }
+  - { <<: *pf, id: pf27, name: "Circuit 27 power factor" }
+  - { <<: *pf, id: pf28, name: "Circuit 28 power factor" }
+  - { <<: *pf, id: pf29, name: "Circuit 29 power factor" }
+  - { <<: *pf, id: pf30, name: "Circuit 30 power factor" }
+  - { <<: *pf, id: pf31, name: "Circuit 31 power factor" }
+  - { <<: *pf, id: pf32, name: "Circuit 32 power factor" }

@@ -1,9 +1,9 @@
 Ref,Val,Package,PosX,PosY,Rot,Side
 "C1","100n","C_Disc_D3.0mm_W1.6mm_P2.50mm",53.500000,-6.000000,0.000000,top
 "C2","100n","C_Disc_D3.0mm_W1.6mm_P2.50mm",46.500000,-84.000000,180.000000,top
-"C3","22u","CP_Radial_D5.0mm_P2.00mm",23.000000,-45.000000,90.000000,top
-"C4","100n","C_Disc_D3.0mm_W1.6mm_P2.50mm",27.000000,-45.000000,90.000000,top
-"D1","SD103A","D_DO-35_SOD27_P2.54mm_Vertical_AnodeUp",20.000000,-39.000000,180.000000,top
+"C3","22u","CP_Radial_D5.0mm_P2.00mm",27.000000,-45.000000,90.000000,top
+"C4","100n","C_Disc_D3.0mm_W1.6mm_P2.50mm",31.000000,-45.000000,90.000000,top
+"D1","SD103A","D_DO-35_SOD27_P2.54mm_Vertical_AnodeUp",20.000000,-46.000000,180.000000,top
 "J1","B2B-XH-A","JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",11.500000,-18.000000,0.000000,top
 "J2","B2B-XH-A","JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",20.000000,-18.000000,0.000000,top
 "J3","B2B-XH-A","JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",28.500000,-18.000000,0.000000,top
@@ -36,10 +36,13 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "J30","B2B-XH-A","JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",31.000000,-72.000000,180.000000,top
 "J31","B2B-XH-A","JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",22.500000,-72.000000,180.000000,top
 "J32","B2B-XH-A","JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",14.000000,-72.000000,180.000000,top
-"J33","ESP32 link","PinHeader_1x04_P2.54mm_Vertical",5.000000,-39.000000,90.000000,top
+"J33","ESP32 link","PinHeader_1x04_P2.54mm_Vertical",5.000000,-46.000000,90.000000,top
+"J34","9-12V AC","BarrelJack_Horizontal",14.000000,-34.000000,0.000000,top
 "M1","Raspberry Pi Pico","RaspberryPi_Pico_Common_Unspecified",73.370000,-45.000000,-90.000000,top
-"R1","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",30.000000,-42.000000,0.000000,top
-"R2","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",30.000000,-48.000000,0.000000,top
+"R1","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",34.000000,-42.000000,0.000000,top
+"R2","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",34.000000,-48.000000,0.000000,top
+"R3","120k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",19.500000,-33.000000,0.000000,top
+"R4","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",19.500000,-37.000000,0.000000,top
 "RB1","20R","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",11.500000,-23.600000,0.000000,top
 "RB2","20R","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",20.000000,-23.600000,0.000000,top
 "RB3","20R","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",28.500000,-23.600000,0.000000,top

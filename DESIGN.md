@@ -83,10 +83,38 @@ CD74HC4067 at 3.3 V: analog range 0–VCC, Ron ≈ 100–200 Ω — fine into th
 | GP2–GP5 | Mux S0–S3 |
 | GP26 / ADC0 | U1 SIG |
 | GP27 / ADC1 | U2 SIG |
-| GP28 / ADC2 | Free — reserved for an AC voltage reference (see below) |
+| GP28 / ADC2 | AC voltage reference from J34 (see Voltage reference) |
 | GP23 | Drive HIGH in firmware (forces SMPS to PWM mode, cuts ADC ripple) |
 | GP20 / GP21 | UART1 TX / RX → J33 (ESP32 link) |
 | VSYS | +5 V from J33 pin 1 through Schottky D1 |
+
+## Voltage reference (J34)
+
+Real power and power factor need the mains voltage waveform, not just its RMS. J34 is a 2.1/5.5 mm
+barrel jack for a **9–12 V AC-AC wall transformer** (an AC output adapter, *not* a DC one), plugged into
+an outlet near the panel. The transformer is the isolation; nothing on this board touches mains.
+
+```
+J34 tip (VAC) ── R3 120k ──┬── GP28 / ADC2
+                           │
+                          R4 10k
+                           │
+                         VBIAS (1.65 V)
+J34 sleeve ── GND
+```
+
+- Ratio 13: a 12 V adapter unloaded (~15 V rms, ~21 V peak) swings ±1.6 V around 1.65 V, a 9 V one ±1.2 V.
+  The RP2040's input diodes and 120 kΩ cap the fault current well under 1 mA.
+- The firmware samples it on the same round-robin as the two muxes, so every channel gets a
+  voltage capture taken alongside its own current capture.
+- Output: `V,<volts>`, `P,<W x32>` (signed real power) and `F,<PF x32>`, after each `I` line, only when
+  J34 reads above 30 V. Unplugged, the board behaves exactly as before.
+- Calibrate `VCAL` in `firmware/main.c` against a multimeter at an outlet: `VCAL × meter / reported`.
+- `VMUL[]` maps each circuit to the adapter's leg: `1` same leg, `-1` opposite leg in a US split-phase
+  panel (or a CT on backwards), `2`/`-2` for a 240 V double-pole breaker (one CT on one leg).
+- Not corrected: the V and I samples sit one or two ADC slots apart (about 1° at 60 Hz), and the
+  transformer adds a few degrees of its own. Fine for watts, roughly ±0.03 on PF at high PF.
+- Placement: left edge (jack boards between the two left M3 holes; JST boards between the top CT rows and J33).
 
 ## ESP32 link (J33)
 
@@ -97,8 +125,8 @@ CD74HC4067 at 3.3 V: analog range 0–VCC, Ron ≈ 100–200 Ω — fine into th
 - Cross over: J33 TX → ESP32 RX, J33 RX → ESP32 TX. RX is optional (config/commands from the ESP32).
 - 5V from the ESP32's USB supply powers the Pico through D1, so no second USB cable. The diode stops the
   Pico's own USB from back-feeding the ESP32 if both are plugged in.
-- Suggested framing: one line per scan, `I,<ch1 A>,<ch2 A>,...,<ch32 A>\n`, parsed by an ESPHome
-  `uart` + lambda into 32 sensors.
+- Framing: one line per scan, `I,<ch1 A>,<ch2 A>,...,<ch32 A>\n`, plus `V`, `P` and `F` lines when
+  J34 is in use. Parsed by an ESPHome `uart` + lambda into sensors.
 - Run the cable out through its own knockout, away from mains conductors.
 
 ## Board layout (as built — `hw/`)
@@ -158,6 +186,10 @@ Change the burden for every channel with `RB_VALUE` at the top of `build.py`.
 | 3 | 100 nF 0603 | C1, C2, C4 | mux decoupling + bias |
 | 1 | 1N5819HW Schottky, SOD-123 | D1 | 5V → VSYS (THT: SD103A, DO-35, standing) |
 | 1 | 1×4 2.54 mm pin header | J33 | ESP32 link |
+| 1 | DC barrel jack 2.1 mm, horizontal, 3-pin | J34 | AC voltage reference. KiCad generic BarrelJack_Horizontal pads; check a part's datasheet against it |
+| 1 | 120 kΩ 0603 | R3 | voltage divider (THT: ¼ W axial) |
+| 1 | 10 kΩ 0603 | R4 | voltage divider (THT: ¼ W axial) |
+| 1 | 9–12 V **AC** output wall adapter, 2.1 mm plug | — | optional; without it you get amps only |
 
 ## Through-hole variant (`build.py tht`)
 
@@ -205,12 +237,13 @@ DRC: 0 errors, 0 unconnected.
 Implemented in `firmware/main.c`. Per select step: wait 100 µs for the mux to settle, then sample
 ADC0 and ADC1 round-robin at 12 kS/s each for 2 full mains cycles (33 ms at 60 Hz), and compute
 `Irms = sqrt(mean((x - mean(x))²)) × (VREF/4096) / Rb × 2000`. A full 32-channel scan takes about 0.55 s.
-Set `MAINS_HZ`, the per-channel `RB[]` burden values and `NOISE_COUNTS` at the top of `main.c`.
+ADC2 (the voltage reference) rides on the same round-robin, so it is 3 inputs × 12 kS/s.
+Real power is `mean((i - mean i)(v - mean v))`, scaled the same way.
+Set `MAINS_HZ`, the per-channel `RB[]` burden values, `NOISE_COUNTS`, `VCAL` and `VMUL[]` at the top of `main.c`.
 
 ## Not included (add when needed)
 
-- **Real power / power factor** — needs a 9–12 V AC-AC wall transformer into GP28/ADC2 through a
-  divider on the same VBIAS. Without it you get apparent current only (assume V for VA).
+- **Phase calibration** — see Voltage reference. Add per-sample interpolation if PF must be exact.
 - **Simultaneous sampling** — channels are time-multiplexed, so loads that change faster than the
   ~0.5 s scan are averaged/missed. Fix would be dedicated metering ICs (e.g. ATM90E32), not more MCUs.
 - **Per-channel bias dividers** — not needed electrically (see Shared bias).

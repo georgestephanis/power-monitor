@@ -37,9 +37,12 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "J31","PJ-320E","Jack_3.5mm_PJ320E_Horizontal",18.000000,-94.000000,180.000000,top
 "J32","PJ-320E","Jack_3.5mm_PJ320E_Horizontal",9.000000,-94.000000,180.000000,top
 "J33","ESP32 link","PinHeader_1x04_P2.54mm_Vertical",143.500000,-69.500000,-90.000000,top
+"J34","9-12V AC","BarrelJack_Horizontal",14.000000,-53.000000,0.000000,top
 "M1","Raspberry Pi Pico","RaspberryPi_Pico_Common_Unspecified",128.370000,-53.000000,-90.000000,top
 "R1","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",96.000000,-50.000000,0.000000,top
 "R2","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",96.000000,-56.000000,0.000000,top
+"R3","120k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",19.500000,-52.000000,0.000000,top
+"R4","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",19.500000,-56.000000,0.000000,top
 "RB1","20R","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",5.500000,-16.600000,0.000000,top
 "RB2","20R","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",14.500000,-16.600000,0.000000,top
 "RB3","20R","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",23.500000,-16.600000,0.000000,top

@@ -195,7 +195,7 @@ for n, nm in [("4", "S0"), ("5", "S1"), ("6", "S2"), ("7", "S3"), ("31", "ACOM")
 
 # ESP32 link: 1x4 2.54mm header (5V, GND, TX, RX) on UART1 (GP20/GP21); 5V feeds VSYS via a Schottky
 if JST:   # left-side open area, so the board isn't taller than the CT rows need
-    J_Y = H / 2 - 6
+    J_Y = H / 2 + 1
     jx = place("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical", "J33", "ESP32 link", 5.0, J_Y, 90)
     d1 = place("d", None, "D1", "SD103A" if THT else "1N5819HW", 20.0 if THT else 17.5, J_Y, 180)
 else:
@@ -208,13 +208,24 @@ for n, nm in [("26", "UART_TX"), ("27", "UART_RX"), ("39", "VSYS")]: setnet(pico
 for i, t in enumerate(("5V", "GND", "TX", "RX")):
     silk(t, xy(pad(jx, str(i + 1)).GetPosition())[0], J_Y + 2.0, 0.8)
 
-BX, BY = (30.0 if JST else MUX_X + 21), H / 2
+BX, BY = (34.0 if JST else MUX_X + 21), H / 2
 r1 = place("r", None, "R1", "10k", BX, BY - 3, 0)
 r2 = place("r", None, "R2", "10k", BX, BY + 3, 0)
 c1 = place("cb", None, "C3", "22u", BX - (7 if THT else 6), BY, 90)
 c2 = place("c", None, "C4", "100n", BX - (3 if THT else 2.5), BY, 90)
 setnet(r1, "1", "+3V3"); setnet(r1, "2", "VBIAS"); setnet(r2, "1", "VBIAS"); setnet(r2, "2", "GND")
 for c in (c1, c2): setnet(c, "1", "VBIAS"); setnet(c, "2", "GND")
+
+# AC voltage reference: 9-12 V AC wall transformer -> J34 (plug faces the left edge) -> R3/R4 divider
+# riding on VBIAS -> GP28/ADC2. 120k/10k keeps a ~20 V-peak unloaded 12 V adapter inside 0..3.3 V.
+VJX, VJY = 14.0, (34.0 if JST else H / 2)
+vj = place("Connector_BarrelJack", "BarrelJack_Horizontal", "J34", "9-12V AC", VJX, VJY, 0)
+r3 = place("r", None, "R3", "120k", VJX + 5.5, VJY - 1, 0)
+r4 = place("r", None, "R4", "10k", VJX + 5.5, VJY + 3, 0)
+setnet(vj, "1", "VAC"); setnet(vj, "2", "GND")   # pad 3 (switch) unused
+setnet(r3, "1", "VAC"); setnet(r3, "2", "VSENSE"); setnet(r4, "1", "VSENSE"); setnet(r4, "2", "VBIAS")
+setnet(pico, "34", "VSENSE")
+silk("AC", VJX - 6, VJY + 6, 1.0)
 
 HOLES = [(4, 4), (W - 4, 4), (4, H - 4), (W - 4, H - 4)] if JST else [(5, H / 2 - 12), (5, H / 2 + 12), (W - 4, H / 2 - 15), (W - 4, H / 2 + 15)]
 for i, (x, y) in enumerate(HOLES):
@@ -224,11 +235,11 @@ for i, (x, y) in enumerate(HOLES):
 
 LEGEND = f"Channel n: Jn, RBn {RB_VALUE} burden (nearer the connector), RSn 1k"
 if JST:
-    silk("32ch CT monitor v0.1 JST" + (" THT" if THT else ""), 22, H / 2 - 12, 1.5)
-    silk("Top CH1-16 = U1/ADC0  Bottom CH17-32 = U2/ADC1", 22, H / 2 + 8, 0.8)
-    silk(LEGEND, 22, H / 2 + 10, 0.8)
+    silk("32ch CT monitor v0.1 JST" + (" THT" if THT else ""), 22, H / 2 + 8, 1.5)
+    silk("Top CH1-16 = U1/ADC0  Bottom CH17-32 = U2/ADC1", 22, H / 2 + 11, 0.8)
+    silk(LEGEND, 22, H / 2 + 13, 0.8)
 else:
-    silk("32ch CT monitor v0.1" + (" THT" if THT else ""), 30, H / 2, 1.5)
+    silk("32ch CT monitor v0.1" + (" THT" if THT else ""), 33, H / 2 - 5, 1.5)
     silk("Top row CH1-16 = U1 / ADC0   Bottom row CH17-32 = U2 / ADC1", 50, H / 2 + 4, 0.9)
     silk(LEGEND, 50, H / 2 + 6, 0.9)
 
@@ -391,11 +402,13 @@ for s, n in (SEL):
 route("ACOM", [P_("U1", "1"), P_("M1", "31")], SIG_W)
 route("BCOM", [P_("U2", "1"), P_("M1", "32")], SIG_W)
 route("+3V3", [P_("M1", "36"), P_("R1", "1"), P_("C1", "1"), P_("U1", "24"), P_("C2", "1"), P_("U2", "24")])
-route("VBIAS", [P_("R1", "2"), P_("R2", "1"), P_("C3", "1"), P_("C4", "1")] + (BIAS_TAPS if JST else [P_("J8", "S"), P_("J24", "S")]), BIAS_W)
+route("VBIAS", [P_("R1", "2"), P_("R2", "1"), P_("C3", "1"), P_("C4", "1"), P_("R4", "2")] + (BIAS_TAPS if JST else [P_("J8", "S"), P_("J24", "S")]), BIAS_W)
 route("GND", [P_("M1", "38"), P_("R2", "2"), P_("C3", "2"), P_("C4", "2"), P_("C1", "2"), P_("U1", "12"),
               P_("U1", "15"), P_("C2", "2"), P_("U2", "12"), P_("U2", "15"), P_("M1", "33")])
 route("+5V", [P_("J33", "1"), P_("D1", "2")])
 route("VSYS", [P_("D1", "1"), P_("M1", "39")])
+route("VAC", [P_("J34", "1"), P_("R3", "1")])
+route("VSENSE", [P_("R3", "2"), P_("R4", "1"), P_("M1", "34")], SIG_W)
 
 # ---------------------------------------------------------------- ground pours
 for n in ("3", "8", "13", "18", "23", "28", "33", "38"):  # ponytail: Pico GND pins boxed in by tracks; solid join beats a starved thermal

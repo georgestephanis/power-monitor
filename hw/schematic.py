@@ -68,6 +68,7 @@ def pick(fp):
     if ref.startswith("M"): return "MCU_Module:RaspberryPi_Pico"
     if ref.startswith("H"): return "Mechanical:MountingHole_Pad"
     if ref == "J33": return "Connector_Generic:Conn_01x04"
+    if ref == "J34": return "Connector:Barrel_Jack_Switch"
     if "Jack" in fpid: return "Connector_Audio:AudioJack3"
     return "Connector_Generic:Conn_01x02"
 
@@ -87,7 +88,8 @@ def main(pcb):
     pos.update({"U1": (256.54, 66.04), "U2": (256.54, 147.32), "M1": (345.44, 101.6),
                 "R1": (241.3, 220.98), "R2": (256.54, 220.98), "C3": (271.78, 220.98),
                 "C4": (287.02, 220.98), "C1": (302.26, 220.98), "C2": (317.5, 220.98),
-                "J33": (345.44, 182.88), "D1": (365.76, 182.88)})
+                "J33": (345.44, 182.88), "D1": (365.76, 182.88),
+                "J34": (241.3, 182.88), "R3": (264.16, 182.88), "R4": (279.4, 182.88)})
     for i, h in enumerate(sorted(r for r in fps if r.startswith("H"))):
         pos[h] = (345.44 + i * 10.16, 220.98)
     missing = set(fps) - set(pos)

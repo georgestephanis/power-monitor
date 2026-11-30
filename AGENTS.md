@@ -13,11 +13,11 @@ Notes for coding agents working in this repo. Read [DESIGN.md](DESIGN.md) for th
 - `hw/schematic.py`: writes `power-monitor{suffix}.kicad_sch` from the built board. The schematic is
   an output: it reads the nets off the pads and asserts KiCad's netlist of it matches the board.
 - `hw/export.sh`: build, then DRC, schematic, ERC, gerbers, drill, pos, zip and render for each variant.
-- `esphome/ct-monitor.yaml`: ESP32 side. Parses the Pico's `I,...` line into 32 sensors.
+- `esphome/ct-monitor.yaml`: ESP32 side. Parses the Pico's `I`, `V`, `P` and `F` lines into sensors.
 - `firmware/`: RP2040 firmware for the Pico SDK.
   - `main.c`: sampling loop and output.
-  - `ct.h`: RMS math.
-  - `test_ct.c`: host test for the RMS math.
+  - `ct.h`: RMS and real-power math.
+  - `test_ct.c`: host test for that math.
 
 ## Rules
 
@@ -33,7 +33,7 @@ Notes for coding agents working in this repo. Read [DESIGN.md](DESIGN.md) for th
   The jack variants use `build_row()` and the JST variants use `build_half_jst()`.
 - **If a route fails, it prints `UNROUTED`.** The usual cause is a fixed track (a bias bus, for
   example) blocking a mux pin. Move or split the fixed track. Don't shrink the clearances.
-- **The `I,` line format is shared by `firmware/main.c` and `esphome/ct-monitor.yaml`.** Change both.
+- **The `I,`/`V,`/`P,`/`F,` line formats are shared by `firmware/main.c` and `esphome/ct-monitor.yaml`.** Change both.
 - **Firmware channel order follows the board.** Mux step `s` reads U1 Y`s` (CH `s+1`) on ADC0 and
   U2 Y`s` (CH `s+17`) on ADC1, with S0..S3 on GP2..GP5. If the mux-to-connector mapping in
   `build.py` changes, check the firmware and DESIGN.md still agree.
@@ -42,7 +42,7 @@ Notes for coding agents working in this repo. Read [DESIGN.md](DESIGN.md) for th
 
 ```bash
 hw/export.sh                                                         # boards
-cc -O2 -Wall -o /tmp/test_ct firmware/test_ct.c -lm && /tmp/test_ct  # RMS math
+cc -O2 -Wall -o /tmp/test_ct firmware/test_ct.c -lm && /tmp/test_ct  # RMS and power math
 cp esphome/secrets.example.yaml esphome/secrets.yaml && esphome config esphome/ct-monitor.yaml
 ```
 
