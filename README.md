@@ -36,6 +36,7 @@ Every variant has:
 - `*-gerbers.zip`: gerbers and drill files
 - `*-bom.csv`: bill of materials
 - `*-pos.csv`: pick-and-place file
+- `*-jlc-bom.csv`, `*-jlc-cpl.csv`: JLCPCB assembly BOM and placement (SMD parts, LCSC numbers, rotations fixed)
 - `render-top*.png`: 3D render
 - `.kicad_pcb`: the board, which opens in KiCad 10
 - `.kicad_sch` and `*-schematic.pdf`: the schematic

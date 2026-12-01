@@ -479,3 +479,21 @@ with open(os.path.join(HERE, f"power-monitor{SUFFIX}-bom.csv"), "w", newline="")
     for (val, fpid), grp in itertools.groupby(parts, key=lambda t: (t[0], t[1])):
         refs = [g[2] for g in grp]
         w.writerow([len(refs), val, fpid, MPN.get(val, ""), " ".join(refs)])
+
+# JLCPCB assembly files: SMD parts with an LCSC number. THT parts (jacks, headers, Pico) are left for hand soldering.
+# Rotation offsets are where LCSC's footprint model differs from KiCad's (checked in JLC's placement viewer).
+LCSC = {"100n": "C14663", "10k": "C25804", "120k": "C25808", "1k": "C21190", "22u": "C12891", "1N5819HW": "C82544", "CD74HC4067M": "C496123"}
+ROT = {"C496123": -90}
+fab = [f for f in b.GetFootprints() if f.GetValue() in LCSC and f.GetAttributes() & K.FP_SMD and not f.IsExcludedFromPosFiles()]
+key = lambda f: (f.GetValue(), f.GetFPID().GetLibItemName().wx_str())
+refkey = lambda r: (r.rstrip("0123456789"), int(r[len(r.rstrip("0123456789")):]))
+with open(os.path.join(HERE, f"power-monitor{SUFFIX}-jlc-bom.csv"), "w", newline="") as fh:
+    w = csv.writer(fh); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
+    for (val, fpn), grp in itertools.groupby(sorted(fab, key=key), key=key):
+        w.writerow([val, ",".join(sorted((g.GetReference() for g in grp), key=refkey)), fpn, LCSC[val]])
+with open(os.path.join(HERE, f"power-monitor{SUFFIX}-jlc-cpl.csv"), "w", newline="") as fh:
+    w = csv.writer(fh); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+    for f in sorted(fab, key=lambda f: refkey(f.GetReference())):
+        p = f.GetPosition()
+        w.writerow([f.GetReference(), f"{K.ToMM(p.x):.6f}mm", f"{-K.ToMM(p.y):.6f}mm", "Top",
+                    f"{(f.GetOrientationDegrees() + ROT.get(LCSC[f.GetValue()], 0)) % 360:.6f}"])
