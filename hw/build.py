@@ -30,7 +30,7 @@ FP = {
 }
 SIG_W, PWR_W, BIAS_W = 0.25, 0.3, 0.5
 CLEAR = 0.2
-RB_VALUE = "20R"         # burden: 20R = 100 A full scale for SCT-013-000. See DESIGN.md table.
+RB_VALUE = "DNP"         # burden: DNP for SCT-013-030 (30 A : 1 V, burden inside the CT). Current-output CT: see DESIGN.md table.
 
 b = K.BOARD()
 b.SetCopperLayerCount(2)
@@ -463,6 +463,8 @@ for f in sorted(b.GetFootprints(), key=lambda f: (body[f.GetReference()][2] - bo
 if hidden: print("  refs hidden (no room):", " ".join(hidden))
 
 out = os.path.join(HERE, f"power-monitor{SUFFIX}.kicad_pcb")
+for f in b.GetFootprints():
+    if f.GetValue() == "DNP": f.SetDNP(True); f.SetExcludedFromBOM(True); f.SetExcludedFromPosFiles(True)
 b.Save(out)
 print("saved", out)
 
@@ -470,7 +472,7 @@ print("saved", out)
 import csv, itertools
 MPN = {"CD74HC4067M": "CD74HC4067M96", "B2B-XH-A": "B2B-XH-A(LF)(SN)", "PJ-320E": "PJ-320E", "1N5819HW": "1N5819HW-7-F",
        "SD103A": "SD103A-TR", "Raspberry Pi Pico": "SC0915"}
-parts = sorted(((f.GetValue(), f.GetFPIDAsString(), f.GetReference()) for f in b.GetFootprints() if f.GetReference()[0] != "H"),
+parts = sorted(((f.GetValue(), f.GetFPIDAsString(), f.GetReference()) for f in b.GetFootprints() if f.GetReference()[0] != "H" and not f.IsExcludedFromBOM()),
                key=lambda t: (t[0], t[1]))
 with open(os.path.join(HERE, f"power-monitor{SUFFIX}-bom.csv"), "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["Qty", "Value", "Footprint", "MPN", "Refs"])

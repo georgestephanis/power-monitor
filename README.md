@@ -1,14 +1,15 @@
 # power-monitor
 
 A 32-channel mains current monitor for a breaker panel. Clip-on current transformers
-(SCT-013-000 style) plug into a board with a Raspberry Pi Pico, which measures every circuit
+(SCT-013-030, 30 A : 1 V) plug into a board with a Raspberry Pi Pico, which measures every circuit
 about twice a second and streams the readings over a UART to an ESP32. The ESP32 handles Wi-Fi
 and Home Assistant.
 
 ![JST through-hole board](hw/render-top-jst-tht.png)
 
 - 2× CD74HC4067 analog muxes into the RP2040's ADC0/ADC1, so 16 select steps cover all 32 channels.
-- One burden resistor and one 1 kΩ protection resistor per channel, plus a shared mid-rail bias.
+- One 1 kΩ protection resistor per channel, plus a shared mid-rail bias. The burden footprints are
+  left empty for the SCT-013-030, which has its own; fit them for current-output CTs.
 - Current (A RMS) per channel. Plug a 9–12 V AC wall adapter into J34 and you also get mains voltage,
   real power (W) and power factor per channel (see [DESIGN.md](DESIGN.md#voltage-reference-j34)).
 
@@ -71,7 +72,7 @@ run's artifacts.
 Before you install it, set these at the top of `firmware/main.c`:
 
 - `MAINS_HZ`
-- `RB[]`, which must match the burden resistors fitted on your board
+- `CT_TURNS` and `RB[]`: 1800 and 60 for the SCT-013-030; for a current-output CT, 2000 and the burden fitted
 - `NOISE_COUNTS`, optional
 - `VCAL` and `VMUL[]`, if you use J34: calibrate `VCAL` against a meter, and set `VMUL` to -1 for
   circuits on the other leg (2 for 240 V double-pole circuits)
