@@ -171,6 +171,7 @@ J34 sleeve ── GND
 | `hw/power-monitor-jst.kicad_pcb`, `-jst-gerbers.zip`, `-jst-pos.csv`, `render-top-jst.png` | JST XH variant, 100 × 90 (below) |
 | `hw/power-monitor-jst-tht.kicad_pcb`, `-jst-tht-gerbers.zip`, … | JST XH + through-hole passives, 100 × 90 (below) |
 | `hw/*-bom.csv` | BOM per variant, grouped by value + footprint |
+| `hw/*-jlc-bom.csv`, `hw/*-jlc-cpl.csv` | JLCPCB assembly BOM (LCSC part numbers) and placement, SMD parts only; upload as-is |
 | `hw/export.sh` | Rebuild, DRC and export every variant |
 | `firmware/` | RP2040 firmware (Pico SDK), see Firmware below |
 | `esphome/ct-monitor.yaml` | ESPHome config for the ESP32 on J33: 32 Home Assistant current sensors |
