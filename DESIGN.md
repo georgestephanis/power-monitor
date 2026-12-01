@@ -1,6 +1,7 @@
 # 32-Channel CT Current Monitor — Board Design
 
-Target CTs: SCT-013-000 style (100 A : 50 mA, current output, 3.5 mm plug, tip + sleeve = coil).
+Target CTs: **SCT-013-030** (30 A : 1 V, burden built in, 3.5 mm plug, tip + sleeve = coil), for 15–20 A branch
+circuits. The board takes current-output CTs (SCT-013-000, 100 A : 50 mA) too, with a burden fitted (see Burden sizing).
 Controller: Raspberry Pi Pico / Pico W module (RP2040), mounted either way: the footprint has both castellation pads and 2.54 mm through-holes. No bare RP2040 —
 the module already has the flash, crystal, regulator and USB.
 
@@ -28,12 +29,26 @@ on ADC1, read with the RP2040 ADC round-robin. 16 select steps cover all 32 chan
    RING     (n/c)
 ```
 
-- **Rb (burden)** — 0603, per channel, chosen per CT/circuit size (table below). Leave unpopulated for
-  voltage-output CTs (SCT-013-030 etc. have a built-in burden).
+- **Rb (burden)** — 0603, per channel. **Not fitted (DNP) by default**: the SCT-013-030 has its burden inside
+  (1800 turns into about 60 Ω, so 1 V rms at 30 A). Fit it only for a current-output CT, sized from the table below.
 - **Rs 1 kΩ** — limits current into the mux's input clamp diodes during inrush/overrange. A CT is a
   current source; without this, a motor start can push >20 mA into the 4067's clamps (abs max).
 
-### Burden sizing (3.3 V ADC, 1.65 V bias, ±1.5 V usable swing)
+### SCT-013-030 on 15–20 A circuits
+
+| Circuit current | CT output | Peak at ADC | ADC range used |
+|---|---|---|---|
+| 15 A | 0.50 V rms | ±0.71 V | 47 % |
+| 20 A | 0.67 V rms | ±0.94 V | 63 % |
+| 30 A (CT full scale, inrush) | 1.00 V rms | ±1.41 V | 94 % |
+
+The 30 A rating leaves headroom for motor starts on a 20 A circuit. Firmware: `CT_TURNS 1800`, `RB[]` = 60
+(amps = 30 × volts).
+
+### Burden sizing for current-output CTs (3.3 V ADC, 1.65 V bias, ±1.5 V usable swing)
+
+Only if you use a current-output CT such as the SCT-013-000. **It must have a burden fitted**: without one, its
+secondary is open and the 1 kΩ Rs and the mux clamps are all that load it.
 
 `Rb = 1.5 V / (I_rms_max × √2 / 2000)` for a 2000-turn CT.
 
@@ -170,7 +185,8 @@ hw/export.sh jst tht    # just one
 `build.py` takes `jst` and/or `tht`: no flags = jacks + SMD, `tht` = jacks + through-hole, `jst` = JST + SMD,
 `jst tht` = JST + through-hole.
 
-Change the burden for every channel with `RB_VALUE` at the top of `build.py`.
+Change the burden for every channel with `RB_VALUE` at the top of `build.py`. `"DNP"` (the default, for the SCT-013-030)
+marks RB1–RB32 do-not-place, so they drop out of the BOM and pos files; a value such as `"100R"` fits them.
 
 ## BOM
 
@@ -179,7 +195,8 @@ Change the burden for every channel with `RB_VALUE` at the top of `build.py`.
 | 1 | Raspberry Pi Pico or Pico W | M1 | solder flat by castellations, or 2× 1×20 headers (+ socket strips) |
 | 2 | CD74HC4067M (SOIC-24) | U1, U2 | |
 | 32 | PJ320E 3.5 mm TRS jack | J1–J32 | JST variant: B2B-XH-A header + XHP-2 housing + 2× SXH-001T-P0.6 crimp each |
-| 32 | Rb burden, 0603 1 % | RB1–RB32 | 20 Ω default; see the burden table |
+| 32 | Rb burden, 0603 1 % | RB1–RB32 | Not fitted for the SCT-013-030; current-output CTs only, see the burden table |
+| 32 | SCT-013-030 clamp CT, 30 A : 1 V | — | off-board; one per circuit |
 | 32 | 1 kΩ 0603 | RS1–RS32 | |
 | 2 | 10 kΩ 0603 | R1, R2 | bias divider |
 | 1 | 22 µF 1206 | C3 | bias |
@@ -236,10 +253,10 @@ DRC: 0 errors, 0 unconnected.
 
 Implemented in `firmware/main.c`. Per select step: wait 100 µs for the mux to settle, then sample
 ADC0 and ADC1 round-robin at 12 kS/s each for 2 full mains cycles (33 ms at 60 Hz), and compute
-`Irms = sqrt(mean((x - mean(x))²)) × (VREF/4096) / Rb × 2000`. A full 32-channel scan takes about 0.55 s.
+`Irms = sqrt(mean((x - mean(x))²)) × (VREF/4096) / Rb × CT_TURNS` (SCT-013-030: Rb 60, 1800 turns, so 30 A per volt). A full 32-channel scan takes about 0.55 s.
 ADC2 (the voltage reference) rides on the same round-robin, so it is 3 inputs × 12 kS/s.
 Real power is `mean((i - mean i)(v - mean v))`, scaled the same way.
-Set `MAINS_HZ`, the per-channel `RB[]` burden values, `NOISE_COUNTS`, `VCAL` and `VMUL[]` at the top of `main.c`.
+Set `MAINS_HZ`, `CT_TURNS`, the per-channel `RB[]` burden values, `NOISE_COUNTS`, `VCAL` and `VMUL[]` at the top of `main.c`.
 
 ## Not included (add when needed)
 
@@ -252,6 +269,7 @@ Set `MAINS_HZ`, the per-channel `RB[]` burden values, `NOISE_COUNTS`, `VCAL` and
 
 - The CTs clip around mains conductors but the board itself is isolated low voltage. Install CTs with
   the panel de-energized and by someone qualified.
-- With the burden on the board, **unplugging a CT while its conductor carries current open-circuits the
-  secondary**. SCT-013-000 has an internal clamp, but don't make a habit of it; use CTs with built-in
-  protection only.
+- The SCT-013-030's burden is inside the CT, so unplugging it under load is safe.
+- With a current-output CT and the burden on the board, **unplugging the CT while its conductor carries current
+  open-circuits the secondary**. SCT-013-000 has an internal clamp, but don't make a habit of it; use CTs with
+  built-in protection only.

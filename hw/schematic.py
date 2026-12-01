@@ -118,7 +118,7 @@ def main(pcb):
                  ("Value", fp.GetValue(), tx, ty + 2.54, ""),
                  ("Footprint", fp_lib_id(fp), sx, sy, " (hide yes)")]
         s = [f'(symbol (lib_id "{lib_id}") (at {sx:.2f} {sy:.2f} 0) (unit 1) (exclude_from_sim no)'
-             f' (in_bom {"no" if ref.startswith("H") else "yes"}) (on_board yes) (dnp no) (uuid "{uid(stem, ref)}")']
+             f' (in_bom {"no" if ref.startswith("H") or fp.IsExcludedFromBOM() else "yes"}) (on_board yes) (dnp {"yes" if fp.IsDNP() else "no"}) (uuid "{uid(stem, ref)}")']
         s += [f'  (property "{k}" "{v}" (at {x:.2f} {y:.2f} 0) {font} (justify left){h}))' for k, v, x, y, h in props]
         seen = set()
         for num, px, py, a in pins:

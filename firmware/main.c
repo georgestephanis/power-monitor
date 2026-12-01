@@ -18,7 +18,7 @@
 #define MAINS_HZ     60        // 50 in Europe etc.
 #define CYCLES       2         // mains cycles per channel; more = steadier readings, slower scan
 #define RATE_PER_CH  12000     // samples/s per ADC input: 200 per cycle at 60 Hz, 240 at 50 Hz
-#define CT_TURNS     2000.0f   // SCT-013-000: 100 A : 50 mA
+#define CT_TURNS     1800.0f   // SCT-013-030: 30 A : 1 V = 1800 turns into a ~60 ohm internal burden (SCT-013-000: 2000)
 #define ADC_VREF     3.3f
 #define NOISE_COUNTS 0.0f      // ADC noise to subtract. Read it with no CT plugged in, put the value here.
 #define BAUD         115200
@@ -27,10 +27,11 @@
                                // Calibrate: VCAL x (meter reading / reported V).
 #define V_MIN        30.0f     // below this, J34 is treated as unplugged and V/P/F aren't sent
 
-// Burden resistor fitted on each channel (ohms), CH1 first. Must match the board (RB1..RB32).
+// Burden each CT sees (ohms), CH1 first. SCT-013-030: 60 (internal; RB1..RB32 not fitted), so A = 30 x V.
+// A current-output CT (SCT-013-000): the RBn value fitted on the board, with CT_TURNS 2000.
 static const float RB[32] = {
-    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
-    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+    60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60,
+    60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60,
 };
 // Voltage per channel, as a multiple of the J34 voltage. 1 = same leg as the adapter's outlet,
 // -1 = the other leg (US split phase) or a CT clipped on backwards, 2 / -2 = a 240 V double-pole circuit.
